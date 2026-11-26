@@ -624,6 +624,14 @@ def test_powergraph_heuristics(enumeration_json_file, powergraph_bubble_file, ou
             if len(set(essential_symbionts).intersection(set([subnode for subnode in tree.inclusions[node] if 'PWRN-' not in subnode]))) > 0:
                 essential_powernodes.append(node)
 
+    # Add organisms that are in roots (so not as leaf) as essential "powernodes".
+    root_organisms = tree.roots
+    for org in root_organisms:
+        if 'PWRN-' not in node:
+            reversed_inclusions[org] = [org]
+            essential_powernodes.append(org)
+            included_nodes[org] = [org]
+
     solutions = []
     for solution_index in json_data['enum_bacteria']:
         bacts = json_data['enum_bacteria'][solution_index]
@@ -648,7 +656,8 @@ def test_powergraph_heuristics(enumeration_json_file, powergraph_bubble_file, ou
     minimal_equation_combinations = {}
     for min_equation in minimal_equations:
         # Find all node in powernode associated with minimal equation.
-        min_sol_org = [[node for node in tree.inclusions[powernode] if not node.startswith('PWRN-') ] if tree.inclusions[powernode] != () else [powernode] for powernode in min_equation if powernode not in essential_powernodes]
+        min_sol_org = [[node for node in tree.inclusions[powernode] if not node.startswith('PWRN-') ] if tree.inclusions[powernode] != () else [powernode]
+                       for powernode in min_equation if powernode not in essential_powernodes]
         # Compute all the possible combo.
         min_equation_combi = [frozenset(combo) for combo in product(*min_sol_org)]
         minimal_equation_combinations[min_equation] = min_equation_combi
