@@ -627,7 +627,7 @@ def test_powergraph_heuristics(enumeration_json_file, powergraph_bubble_file, ou
     # Add organisms that are in roots (so not as leaf) as essential "powernodes".
     root_organisms = tree.roots
     for org in root_organisms:
-        if 'PWRN-' not in node:
+        if 'PWRN-' not in org:
             reversed_inclusions[org] = [org]
             essential_powernodes.append(org)
             included_nodes[org] = [org]
